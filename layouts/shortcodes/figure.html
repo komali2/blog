@@ -3,14 +3,10 @@
 {{ $src := .Get "src"}}
 {{ with $.Page.Resources.GetMatch (.Get "src") }}
 {{ $img := . }}
-{{ with .Exif }}
-  {{ $orientation := .Tags.Orientation }}
-  {{ if eq $orientation 6 }}
-    {{ $img = $img.Process "r270" }}
-  {{ else if eq $orientation 3 }}
-    {{ $img = $img.Process "r180" }}
-  {{ else if eq $orientation 8 }}
-    {{ $img = $img.Process "r270" }}
+{{/* Bake EXIF orientation into the pixels; resized copies drop EXIF, so browsers can't fix it. */}}
+{{ with .Meta }}
+  {{ if gt .Orientation 1 }}
+    {{ $img = $img.Filter images.AutoOrient }}
   {{ end }}
 {{ end }}
 <figure>
