@@ -3,8 +3,8 @@
 {{ $src := .Get "src"}}
 {{ with $.Page.Resources.GetMatch (.Get "src") }}
 {{ $img := . }}
-{{ with .Exif }}
-  {{ $orientation := .Tags.Orientation }}
+{{ with .Meta }}
+  {{ $orientation := .Orientation }}
   {{ if eq $orientation 6 }}
     {{ $img = $img.Process "r270" }}
   {{ else if eq $orientation 3 }}

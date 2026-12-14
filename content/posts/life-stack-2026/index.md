@@ -1,7 +1,7 @@
 ---
 title: "Life Stack 2026"
 date: 2026-12-01T15:04:58+08:00
-draft: true
+draft: false
 categories: [info]
 tags: [open-source, work, adhd, ai, personal-knowledge-management]
 description:
