@@ -14,15 +14,15 @@ PUBLIC_DIR="public"
 
 # Get FTP credentials from pass
 echo -e "${YELLOW}Retrieving FTP credentials from pass...${NC}"
-FTP_HOST=$(pass Bluehost/host)
-FTP_USER=$(pass Bluehost/user)
-FTP_PASS=$(pass Bluehost/password)
-FTP_DIR=$(pass Bluehost/blog_directory)
+FTP_HOST=$(pass nearlyfreespeech.net/calebjaycom/sshhost)
+FTP_USER=$(pass nearlyfreespeech.net/blogcalebjaycom/sshusername)
+FTP_PASS=$(pass nearlyfreespeech.net/calebjaycom/sshpassword)
+PUBLIC_DIR="."
 
 if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ] || [ -z "$FTP_PASS" ] || [ -z "$FTP_DIR" ]; then
-    echo -e "${RED}Error: Could not retrieve complete FTP credentials from pass.${NC}"
-    echo "Please ensure you have entries for Bluehost/host, Bluehost/user, Bluehost/password, and Bluehost/blog_directory"
-    exit 1
+  echo -e "${RED}Error: Could not retrieve complete FTP credentials from pass.${NC}"
+  echo "Please ensure you have entries for Bluehost/host, Bluehost/user, Bluehost/password, and Bluehost/blog_directory"
+  exit 1
 fi
 
 # Build the site with Hugo
@@ -31,14 +31,14 @@ hugo --minify
 
 # Check if build was successful
 if [ $? -ne 0 ]; then
-    echo -e "${RED}Error: Hugo build failed.${NC}"
-    exit 1
+  echo -e "${RED}Error: Hugo build failed.${NC}"
+  exit 1
 fi
 
 # Create a temporary script for lftp
 LFTP_SCRIPT=$(mktemp)
 
-cat > "$LFTP_SCRIPT" << EOF
+cat >"$LFTP_SCRIPT" <<EOF
 # Set options
 set ftp:ssl-allow true
 set ssl:verify-certificate no
@@ -58,7 +58,16 @@ cd "$FTP_DIR"
 # --ignore-time: compare by size and checksum, not timestamp
 # --parallel=5: upload 5 files simultaneously
 # --verbose: show what's happening
-mirror -R --only-newer --ignore-time --parallel=5 --verbose "$PUBLIC_DIR/" .
+
+mirror -R --only-newer --ignore-time --parallel=5 --verbose \
+    -X .git/ -X .git \
+    -X node_modules/ \
+    -X .vscode/ \
+    -X package.json -X package-lock.json \
+    -X .gitignore -X .prettierrc -X README.md \
+    -X deploy.sh \
+    -X dev/ \
+    "$PUBLIC_DIR/" .
 
 # Exit
 bye
@@ -70,9 +79,9 @@ lftp -f "$LFTP_SCRIPT"
 
 # Check if upload was successful
 if [ $? -ne 0 ]; then
-    echo -e "${RED}Error: FTP upload failed.${NC}"
-    rm "$LFTP_SCRIPT"
-    exit 1
+  echo -e "${RED}Error: FTP upload failed.${NC}"
+  rm "$LFTP_SCRIPT"
+  exit 1
 fi
 
 # Clean up
